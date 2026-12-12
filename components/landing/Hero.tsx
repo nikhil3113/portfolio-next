@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   Briefcase,
+  Calendar,
   Clock,
   Download,
   Github,
@@ -58,6 +60,21 @@ export function Hero() {
             >
               <Download className="h-4 w-4" />
               Download resume
+            </TrackedAnchor>
+          </div>
+
+          <div className="mt-4 flex justify-center lg:justify-start">
+            <TrackedAnchor
+              href={profile.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              event="booking_clicked"
+              eventProperties={{ source: "hero" }}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-text hover:underline"
+            >
+              <Calendar className="h-4 w-4" />
+              Prefer a call? Book 15 minutes
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </TrackedAnchor>
           </div>
 

@@ -10,6 +10,7 @@ export const profile = {
   experience: "2+ years",
   workPreference: "Remote · Hybrid · On-site",
   responseTime: "Replies within 24 hours",
+  bookingUrl: "https://calendly.com/chavann717/15-minute",
   resumePath: "/resume.pdf",
   resumeFileName: "Nikhil_Chavan.pdf",
   github: "https://github.com/nikhil3113",

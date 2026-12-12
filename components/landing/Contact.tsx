@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
+import { profile } from "@/lib/profile";
 
 interface ContactFormProps {
   compact?: boolean;
@@ -41,15 +43,21 @@ export function ContactForm({ compact = false }: ContactFormProps) {
       });
 
       if (response.ok) {
-        toast.success("Message sent successfully!", {
-          description: "I'll get back to you soon.",
+        trackEvent("contact_form_submitted", { status: "success" });
+        toast.success("Message sent!", {
+          description: "I'll get back to you within 24 hours.",
         });
         setFormData({ name: "", email: "", message: "", website: "" });
       } else {
+        trackEvent("contact_form_submitted", {
+          status: "error",
+          code: response.status,
+        });
         toast.error("Failed to send message. Please try again.");
       }
     } catch (error) {
       console.log(error);
+      trackEvent("contact_form_submitted", { status: "network_error" });
       toast.error("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -65,12 +73,15 @@ export function ContactForm({ compact = false }: ContactFormProps) {
     >
 
 
-      <h3 className="text-xl font-bold text-foreground">
-        Get in Touch
-      </h3>
-      <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        Have a question or want to work together? Send me a message.
-      </p>
+      {!compact ? (
+        <>
+          <h3 className="text-xl font-bold text-foreground">Get in touch</h3>
+          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+            Tell me about the role, the team, and the timeline — or just say
+            hello.
+          </p>
+        </>
+      ) : null}
 
       <form className={compact ? "my-4" : "my-8"} onSubmit={handleSubmit}>
         <LabelInputContainer className="mb-3">
@@ -114,7 +125,7 @@ export function ContactForm({ compact = false }: ContactFormProps) {
             name="message"
             value={formData.message}
             onChange={handleChange}
-            placeholder="Your message here..."
+            placeholder="Tell me about the role, team, and timeline..."
             className={cn(
               "resize-none",
               compact ? "min-h-[80px]" : "min-h-[120px]"
@@ -142,10 +153,14 @@ export function ContactForm({ compact = false }: ContactFormProps) {
           {isSubmitting ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            "Hire Me"
+            "Send message"
           )}
           <BottomGradient />
         </button>
+
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          {profile.responseTime}
+        </p>
       </form>
     </div>
   );

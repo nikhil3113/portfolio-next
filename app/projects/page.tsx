@@ -3,6 +3,9 @@ import { getProjects } from "@/lib/action/projects";
 import { Project } from "@/types/projects";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Download, Mail } from "lucide-react";
+import { TrackedAnchor } from "@/components/TrackedAnchor";
+import { emailHref, profile } from "@/lib/profile";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -65,25 +68,45 @@ export default async function ProjectsPage() {
         ))}
       </div>
 
-      <div className="text-center mt-16 ">
+      <div className="mx-auto mt-16 max-w-3xl rounded-2xl border border-border bg-card p-6 text-center md:p-8">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          For recruiters
+        </p>
+        <h2 className="mt-2 text-2xl font-bold text-foreground">
+          Hiring a full stack developer?
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          I&apos;m open to full-time roles and reply within 24 hours.
+        </p>
+        <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+          <TrackedAnchor
+            href={emailHref}
+            event="email_clicked"
+            eventProperties={{ source: "projects" }}
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <Mail className="h-4 w-4" />
+            Email me
+          </TrackedAnchor>
+          <TrackedAnchor
+            href={profile.resumePath}
+            download={profile.resumeFileName}
+            event="resume_downloaded"
+            eventProperties={{ source: "projects" }}
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-accent-text"
+          >
+            <Download className="h-4 w-4" />
+            Download resume
+          </TrackedAnchor>
+        </div>
+      </div>
+
+      <div className="mt-8 text-center">
         <Link
           href="/"
-          className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <svg
-            className="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-            ></path>
-          </svg>
-          Back to Home
+          Back to home
         </Link>
       </div>
     </div>

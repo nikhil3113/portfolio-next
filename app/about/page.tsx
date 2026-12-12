@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Download, Mail } from "lucide-react";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/seo";
 import { experienceData } from "@/lib/experience";
+import { TrackedAnchor } from "@/components/TrackedAnchor";
+import { emailHref, profile } from "@/lib/profile";
 
 export const metadata: Metadata = {
   title: { absolute: "About Nikhil Chavan" },
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About Nikhil Chavan",
     description:
-      "Full stack developer building production web apps with Next.js, React, TypeScript and Node.js.",
+      "Full stack developer building production web apps with Next.js, React, TypeScript and Node.js. Open to full-time roles.",
     url: absoluteUrl("/about"),
     siteName: "Nikhil Chavan Portfolio",
     type: "profile",
@@ -31,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About Nikhil Chavan",
     description:
-      "Full stack developer building production web apps with Next.js, React, TypeScript and Node.js.",
+      "Full stack developer building production web apps with Next.js, React, TypeScript and Node.js. Open to full-time roles.",
     images: ["/opengraph-image"],
   },
 };
@@ -92,9 +95,13 @@ export default function AboutPage() {
         <p className="mb-2 font-semibold tracking-wide text-accent-text">
           ABOUT
         </p>
-        <h1 className="mb-6 text-3xl font-bold text-foreground md:text-4xl">
+        <h1 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
           About Nikhil Chavan
         </h1>
+        <p className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          {profile.availability}
+        </p>
 
         <div className="space-y-6 leading-relaxed text-muted-foreground">
           <p>
@@ -195,6 +202,40 @@ export default function AboutPage() {
           </Link>
           .
         </p>
+
+        <div className="mt-12 rounded-2xl border border-border bg-card p-6">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            For recruiters
+          </p>
+          <h2 className="mt-2 text-xl font-bold text-foreground">
+            Hiring a full stack developer?
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            I&apos;m open to full-time roles. Send the role details and
+            I&apos;ll reply within 24 hours.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <TrackedAnchor
+              href={emailHref}
+              event="email_clicked"
+              eventProperties={{ source: "about" }}
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Mail className="h-4 w-4" />
+              Email me
+            </TrackedAnchor>
+            <TrackedAnchor
+              href={profile.resumePath}
+              download={profile.resumeFileName}
+              event="resume_downloaded"
+              eventProperties={{ source: "about" }}
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-accent-text"
+            >
+              <Download className="h-4 w-4" />
+              Download resume
+            </TrackedAnchor>
+          </div>
+        </div>
       </article>
     </div>
   );

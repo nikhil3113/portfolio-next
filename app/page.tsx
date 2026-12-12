@@ -1,14 +1,20 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Download, Github, Linkedin, Mail } from "lucide-react";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { ContactForm } from "@/components/landing/Contact";
+import { CopyEmail } from "@/components/landing/CopyEmail";
 import { Experience } from "@/components/landing/Experience";
+import { Hero } from "@/components/landing/Hero";
 import { FeaturedProjectCard } from "@/components/project/FeaturedProjectCard";
 import { Skills } from "@/components/landing/Skills";
+import { TrackedAnchor } from "@/components/TrackedAnchor";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { getLatestBlogs } from "@/lib/action/blogs";
 import { getProjects } from "@/lib/action/projects";
+import { emailHref, profile } from "@/lib/profile";
 import { Project } from "@/types/projects";
-import Link from "next/link";
-import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,103 +23,29 @@ export const metadata: Metadata = {
   },
 };
 
+const secondaryActionClass =
+  "inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-accent-text";
+
+function GlanceRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium text-foreground">{children}</dd>
+    </div>
+  );
+}
+
 export default async function Home() {
   const [project, blogs] = await Promise.all([getProjects(), getLatestBlogs()]);
   return (
     <div>
-      <section className="relative flex min-h-screen items-center justify-center px-gutter py-section-mobile md:py-section-desktop">
-        <div className="mx-auto w-full max-w-container">
-          <div className="flex flex-col items-center gap-8">
-            {/* Left side - Heading and social links */}
-            <div className="z-20 text-center lg:text-left">
-              <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-4xl xl:text-6xl">
-                Nikhil Chavan <br />
-                <span className="relative inline-block w-max py-4 text-accent-text">
-                  <span>Full Stack Developer</span>
-                </span>
-              </h1>
-              {/* Resume Download Button */}
-              <div className="mt-8 flex justify-center lg:justify-start">
-                <a
-                  href="/resume.pdf"
-                  download="Nikhil_Chavan.pdf"
-                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-full border-2 border-primary/50 bg-background/80 px-8 py-3 font-medium shadow-md backdrop-blur-sm transition duration-300 ease-out hover:border-primary"
-                >
-                  <span className="absolute inset-0 flex h-full w-full -translate-x-full items-center justify-center bg-primary text-primary-foreground duration-300 group-hover:translate-x-0 ease">
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3 3m0 0l-3-3m3 3V9"
-                      ></path>
-                    </svg>
-                  </span>
-                  <span className="absolute flex items-center justify-center w-full h-full text-foreground transition-all duration-300 transform group-hover:translate-x-full ease">
-                    My Resume
-                  </span>
-                  <span className="relative invisible">My Resume</span>
-                </a>
-              </div>
-
-              <div className="mt-6 flex justify-center gap-4 lg:justify-start">
-                <a
-                  href="https://github.com/nikhil3113"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-foreground hover:text-accent-text transition-colors p-2"
-                  aria-label="GitHub"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                  </svg>
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/nikchavan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-foreground hover:text-accent-text transition-colors p-2"
-                  aria-label="LinkedIn"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                  </svg>
-                </a>
-                <a
-                  href="mailto:chavann717@gmail.com"
-                  className="text-foreground hover:text-accent-text transition-colors p-2"
-                  aria-label="Email"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero />
 
       <section className="mx-auto w-full max-w-container px-gutter py-section-mobile md:py-section-desktop">
         <div className="space-y-section-mobile md:space-y-section-desktop">
@@ -182,73 +114,83 @@ export default async function Home() {
           <div id="contact">
             <div className="mx-auto mb-12 max-w-3xl text-center">
               <p className="text-accent-text font-semibold mb-2 tracking-wide">
-                GET IN TOUCH
+                FOR RECRUITERS
               </p>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Contact Me</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                Hiring? Let&apos;s talk.
+              </h2>
               <p className="text-muted-foreground max-sm:px-5">
-                Have a question or want to work together? Send me a message.
+                Tell me about the role, the team, and the timeline. I reply
+                within 24 hours — or reach me directly.
               </p>
             </div>
-            <ContactForm />
 
-            <div className="mt-12 text-center">
-              <p className="text-muted-foreground mb-4">Or connect with me on</p>
-              <div className="flex justify-center gap-6">
-              <a
-                href="https://github.com/nikhil3113"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center group"
-              >
-                <div className="bg-background p-3 rounded-full border border-border group-hover:border-primary transition-colors">
-                  <svg
-                    className="w-6 h-6 text-foreground group-hover:text-accent-text transition-colors"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                  </svg>
+            <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+              <ContactForm compact />
+
+              <div className="flex flex-col gap-6">
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    Direct line
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    <CopyEmail />
+                    <div className="grid grid-cols-2 gap-2">
+                      <TrackedAnchor
+                        href={emailHref}
+                        event="email_clicked"
+                        eventProperties={{ source: "contact" }}
+                        className={secondaryActionClass}
+                      >
+                        <Mail className="h-4 w-4" />
+                        Email me
+                      </TrackedAnchor>
+                      <TrackedAnchor
+                        href={profile.resumePath}
+                        download={profile.resumeFileName}
+                        event="resume_downloaded"
+                        eventProperties={{ source: "contact" }}
+                        className={secondaryActionClass}
+                      >
+                        <Download className="h-4 w-4" />
+                        Resume
+                      </TrackedAnchor>
+                      <a
+                        href={profile.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={secondaryActionClass}
+                      >
+                        <Linkedin className="h-4 w-4" />
+                        LinkedIn
+                      </a>
+                      <a
+                        href={profile.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={secondaryActionClass}
+                      >
+                        <Github className="h-4 w-4" />
+                        GitHub
+                      </a>
+                    </div>
+                  </div>
                 </div>
-                  <span className="mt-2 text-sm font-medium group-hover:text-accent-text transition-colors">
-                  GitHub
-                </span>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/nikchavan"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center group"
-              >
-                <div className="bg-background p-3 rounded-full border border-border group-hover:border-primary transition-colors">
-                  <svg
-                    className="w-6 h-6 text-foreground group-hover:text-accent-text transition-colors"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                  </svg>
+
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    At a glance
+                  </p>
+                  <dl className="mt-4 space-y-3 text-sm">
+                    <GlanceRow label="Availability">
+                      {profile.availability}
+                    </GlanceRow>
+                    <GlanceRow label="Experience">{profile.experience}</GlanceRow>
+                    <GlanceRow label="Work mode">
+                      {profile.workPreference}
+                    </GlanceRow>
+                  </dl>
                 </div>
-                  <span className="mt-2 text-sm font-medium group-hover:text-accent-text transition-colors">
-                  LinkedIn
-                </span>
-              </a>
-              <a
-                href="mailto:chavann717@gmail.com"
-                className="flex flex-col items-center group"
-              >
-                <div className="bg-background p-3 rounded-full border border-border group-hover:border-primary transition-colors">
-                  <svg
-                    className="w-6 h-6 text-foreground group-hover:text-accent-text transition-colors"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z" />
-                  </svg>
-                </div>
-                  <span className="mt-2 text-sm font-medium group-hover:text-accent-text transition-colors">
-                  Email
-                </span>
-              </a>
               </div>
             </div>
           </div>

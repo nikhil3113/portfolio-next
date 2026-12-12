@@ -13,6 +13,10 @@ import { useState } from "react";
 import { ModeToggle } from "./mode-toggle";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { ArrowRight, Download } from "lucide-react";
+import { TrackedAnchor } from "@/components/TrackedAnchor";
+import { trackEvent } from "@/lib/analytics";
+import { profile } from "@/lib/profile";
 
 export function Appbar() {
   const pathname = usePathname();
@@ -20,12 +24,13 @@ export function Appbar() {
   const navItems = isHomePage
     ? [
       { name: "Projects", link: "/projects" },
+      { name: "About", link: "/about" },
       { name: "Experience", link: "#experience" },
-      { name: "Contact", link: "#contact" },
       { name: "Blogs", link: "/blogs" },
     ]
     : [
       { name: "Projects", link: "/projects" },
+      { name: "About", link: "/about" },
       { name: "Blogs", link: "/blogs" },
     ];
 
@@ -62,8 +67,18 @@ export function Appbar() {
                   : undefined,
             }))}
           />
-          <div className="flex items-center gap-4">
-            {/* <NavbarButton variant="primary">Contact</NavbarButton> */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/#contact"
+              onClick={(e) => {
+                trackEvent("hire_cta_clicked", { source: "desktop_nav" });
+                if (isHomePage) handleScroll(e, "#contact");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Hire me
+              <ArrowRight className="h-4 w-4" />
+            </Link>
             <ModeToggle />
           </div>
         </NavBody>
@@ -100,8 +115,33 @@ export function Appbar() {
                 <span className="block">{item.name}</span>
               </Link>
             ))}
-            <div className="flex w-full flex-col gap-4">
-              <ModeToggle />
+            <div className="flex w-full flex-col gap-3 pt-2">
+              <Link
+                href="/#contact"
+                onClick={(e) => {
+                  trackEvent("hire_cta_clicked", { source: "mobile_nav" });
+                  if (isHomePage) handleScroll(e, "#contact");
+                  setIsMobileMenuOpen(false);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                Hire me
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <TrackedAnchor
+                href={profile.resumePath}
+                download={profile.resumeFileName}
+                event="resume_downloaded"
+                eventProperties={{ source: "mobile_nav" }}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-accent-text"
+              >
+                <Download className="h-4 w-4" />
+                Download resume
+              </TrackedAnchor>
+              <div className="flex justify-center pt-1">
+                <ModeToggle />
+              </div>
             </div>
           </MobileNavMenu>
         </MobileNav>

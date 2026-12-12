@@ -27,6 +27,7 @@ interface NavItemsProps {
   items: {
     name: string;
     link: string;
+    onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   }[];
   className?: string;
   onItemClick?: () => void;
@@ -128,7 +129,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
       {items.map((item, idx) => (
         <Link
           onMouseEnter={() => setHovered(idx)}
-          onClick={onItemClick}
+          onClick={item.onClick ?? onItemClick}
           className="relative px-4 py-2 text-muted-foreground hover:text-foreground"
           key={`link-${idx}`}
           href={item.link}

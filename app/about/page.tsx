@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Mail } from "lucide-react";
+import { Calendar, Download, Mail } from "lucide-react";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/seo";
 import { experienceData } from "@/lib/experience";
@@ -233,6 +233,17 @@ export default function AboutPage() {
             >
               <Download className="h-4 w-4" />
               Download resume
+            </TrackedAnchor>
+            <TrackedAnchor
+              href={profile.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              event="booking_clicked"
+              eventProperties={{ source: "about" }}
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-accent-text"
+            >
+              <Calendar className="h-4 w-4" />
+              Book a call
             </TrackedAnchor>
           </div>
         </div>

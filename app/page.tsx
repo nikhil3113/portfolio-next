@@ -144,7 +144,7 @@ export default async function Home() {
                       className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                       <Calendar className="h-4 w-4" />
-                      Book a 30-min call
+                      Book a 15-min call
                     </TrackedAnchor>
                     <div className="grid grid-cols-2 gap-2">
                       <TrackedAnchor

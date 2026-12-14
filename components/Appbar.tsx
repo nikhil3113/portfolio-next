@@ -24,13 +24,13 @@ export function Appbar() {
   const navItems = isHomePage
     ? [
       { name: "Projects", link: "/projects" },
-      { name: "About", link: "/about" },
+      // { name: "About", link: "/about" },
       { name: "Experience", link: "#experience" },
       { name: "Blogs", link: "/blogs" },
     ]
     : [
       { name: "Projects", link: "/projects" },
-      { name: "About", link: "/about" },
+      // { name: "About", link: "/about" },
       { name: "Blogs", link: "/blogs" },
     ];
 

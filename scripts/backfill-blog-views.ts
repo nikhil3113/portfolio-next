@@ -1,15 +1,16 @@
-import { prisma } from "../lib/prisma";
+import { Long } from "mongodb";
+import { dbName, mongoClient } from "../lib/prisma";
 
 async function main() {
   console.log("Starting backfill of null blog views...");
 
   try {
-    const result = await prisma.$runCommandRaw({
+    const result = await mongoClient.db(dbName).command({
       update: "Blog",
       updates: [
         {
           q: { views: null },
-          u: { $set: { views: 0 } },
+          u: { $set: { views: Long.fromNumber(0) } },
           multi: true,
         },
       ],
@@ -21,7 +22,7 @@ async function main() {
     console.error("Error backfilling blog views:", error);
     process.exit(1);
   } finally {
-    await prisma.$disconnect();
+    await mongoClient.close();
   }
 }
 

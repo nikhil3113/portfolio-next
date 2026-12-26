@@ -6,7 +6,7 @@ articles; an authenticated admin area manages both collections.
 ## Stack
 
 - [Next.js 16](https://nextjs.org) App Router with React 18 and TypeScript
-- [Prisma 6](https://www.prisma.io) with MongoDB
+- [Prisma ORM 8](https://www.prisma.io) with MongoDB
 - [NextAuth.js](https://next-auth.js.org) credentials provider (JWT sessions)
 - [Cloudinary](https://cloudinary.com) for image uploads and delivery
 - [Brevo](https://www.brevo.com) for transactional email
@@ -15,8 +15,9 @@ articles; an authenticated admin area manages both collections.
 
 ## Prerequisites
 
-- Node.js `>=20.9` (Node 22 recommended)
-- A MongoDB database and connection string
+- Node.js `>=22.18` (Node 24 recommended)
+- TypeScript `>=5.9`
+- MongoDB `8.0+` and a database connection string
 - A Cloudinary cloud and API credentials
 - A Brevo API key and a verified sender address for the contact form
 - Optional: a PostHog project key for analytics
@@ -33,9 +34,22 @@ npm run dev      # http://localhost:3000
 
 On PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
 
-`npm install` runs `prisma generate` so the Prisma client is ready before the
-first request. `npm run signup` prompts for an email and password and writes the
-first admin user to the database.
+`npm install` runs `prisma contract emit`, which generates `prisma/contract.json`
+and `prisma/contract.d.ts` from `prisma/contract.prisma` before the first
+request. `npm run signup` prompts for an email and password and writes the first
+admin user to the database.
+
+Prisma ORM 8 reads the contract from `prisma/contract.prisma`. After changing
+it, run `npx prisma contract emit` and commit the regenerated
+`prisma/contract.json` and `prisma/contract.d.ts` together with the contract.
+Schema changes for an existing database are applied with
+`npx prisma migration plan` followed by `npm run prisma -- db migrate`.
+
+The Atlas cluster used by this project rejects query operators in MongoDB
+`listCollections` filters with `AtlasError 8000`. To run database CLI commands
+such as `db sign`, `db migrate`, and `db verify` against it, use
+`npm run prisma -- <command>`; this loads a CLI-only workaround from
+`scripts/prisma-cli-workaround.cjs`.
 
 ## Environment variables
 
@@ -74,7 +88,7 @@ them as public. Everything else must stay server-side.
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run verify` | Typecheck, lint, and test in one command |
-| `npm run postinstall` | Generate the Prisma client (runs automatically after install) |
+| `npm run postinstall` | Emit the Prisma contract files (runs automatically after install) |
 | `npm run signup` | Interactively create an admin user |
 | `npm run backfill:project-hidden` | Set `hidden: false` on legacy projects missing the field |
 | `npm run backfill:blog-views` | Set `views: 0` on legacy blogs with null views |

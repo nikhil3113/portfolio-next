@@ -9,16 +9,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db, type ProjectRow } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import type { Project } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
 type ProjectsResult =
-  | { ok: true; projects: Project[] }
+  | { ok: true; projects: ProjectRow[] }
   | { ok: false; message: string };
 
 async function getProjects(): Promise<ProjectsResult> {
@@ -28,11 +27,7 @@ async function getProjects(): Promise<ProjectsResult> {
   }
 
   try {
-    const projects = await prisma.project.findMany({
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
+    const projects = await db.orm.Project.orderBy({ createdAt: 1 }).all();
 
     return { ok: true, projects };
   } catch (error) {

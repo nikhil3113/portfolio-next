@@ -1,5 +1,5 @@
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
@@ -25,18 +25,17 @@ export async function PATCH(
   }
 
   try {
-    const existing = await prisma.contact.findUnique({
-      where: { id },
-      select: { id: true },
-    });
+    const existing = await db.orm.Contact.where({ id }).select("id").first();
     if (!existing) {
       return NextResponse.json({ message: "Contact not found" }, { status: 404 });
     }
 
-    const updated = await prisma.contact.update({
-      where: { id },
-      data: { isRead: body.isRead },
+    const updated = await db.orm.Contact.where({ id }).updateFirst({
+      isRead: body.isRead,
     });
+    if (!updated) {
+      return NextResponse.json({ message: "Contact not found" }, { status: 404 });
+    }
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Error updating contact:", error);
@@ -62,15 +61,12 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    const existing = await prisma.contact.findUnique({
-      where: { id },
-      select: { id: true },
-    });
+    const existing = await db.orm.Contact.where({ id }).select("id").first();
     if (!existing) {
       return NextResponse.json({ message: "Contact not found" }, { status: 404 });
     }
 
-    await prisma.contact.delete({ where: { id } });
+    await db.orm.Contact.where({ id }).deleteFirst();
     return NextResponse.json({ message: "Contact deleted" });
   } catch (error) {
     console.error("Error deleting contact:", error);

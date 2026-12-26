@@ -1,0 +1,917 @@
+[
+  {
+    "id": "validator.Blog.add",
+    "label": "Add validator on Blog",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection Blog exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "Blog"
+        },
+        "expect": "exists",
+        "object": "collection \"Blog\""
+      },
+      {
+        "description": "every document in Blog fits the new validator",
+        "source": {
+          "collection": "Blog",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "Blog",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "author": {
+                            "bsonType": "string"
+                          },
+                          "content": {
+                            "bsonType": "string"
+                          },
+                          "createdAt": {
+                            "bsonType": "date"
+                          },
+                          "h1": {
+                            "bsonType": "string"
+                          },
+                          "imageUrl": {
+                            "bsonType": "string"
+                          },
+                          "isPublished": {
+                            "bsonType": "bool"
+                          },
+                          "metaDescription": {
+                            "bsonType": "string"
+                          },
+                          "metaTitle": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "slug": {
+                            "bsonType": "string"
+                          },
+                          "updatedAt": {
+                            "bsonType": "date"
+                          },
+                          "views": {
+                            "bsonType": "long"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "author",
+                          "content",
+                          "createdAt",
+                          "h1",
+                          "imageUrl",
+                          "isPublished",
+                          "metaDescription",
+                          "slug",
+                          "updatedAt",
+                          "views"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify Blog",
+        "command": {
+          "kind": "collMod",
+          "collection": "Blog",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "author": {
+                  "bsonType": "string"
+                },
+                "content": {
+                  "bsonType": "string"
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "h1": {
+                  "bsonType": "string"
+                },
+                "imageUrl": {
+                  "bsonType": "string"
+                },
+                "isPublished": {
+                  "bsonType": "bool"
+                },
+                "metaDescription": {
+                  "bsonType": "string"
+                },
+                "metaTitle": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "slug": {
+                  "bsonType": "string"
+                },
+                "updatedAt": {
+                  "bsonType": "date"
+                },
+                "views": {
+                  "bsonType": "long"
+                }
+              },
+              "required": [
+                "_id",
+                "author",
+                "content",
+                "createdAt",
+                "h1",
+                "imageUrl",
+                "isPublished",
+                "metaDescription",
+                "slug",
+                "updatedAt",
+                "views"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on Blog",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "Blog"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "author": {
+                    "bsonType": "string"
+                  },
+                  "content": {
+                    "bsonType": "string"
+                  },
+                  "createdAt": {
+                    "bsonType": "date"
+                  },
+                  "h1": {
+                    "bsonType": "string"
+                  },
+                  "imageUrl": {
+                    "bsonType": "string"
+                  },
+                  "isPublished": {
+                    "bsonType": "bool"
+                  },
+                  "metaDescription": {
+                    "bsonType": "string"
+                  },
+                  "metaTitle": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "slug": {
+                    "bsonType": "string"
+                  },
+                  "updatedAt": {
+                    "bsonType": "date"
+                  },
+                  "views": {
+                    "bsonType": "long"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "author",
+                  "content",
+                  "createdAt",
+                  "h1",
+                  "imageUrl",
+                  "isPublished",
+                  "metaDescription",
+                  "slug",
+                  "updatedAt",
+                  "views"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "validator.Contact.add",
+    "label": "Add validator on Contact",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection Contact exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "Contact"
+        },
+        "expect": "exists",
+        "object": "collection \"Contact\""
+      },
+      {
+        "description": "every document in Contact fits the new validator",
+        "source": {
+          "collection": "Contact",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "Contact",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "createdAt": {
+                            "bsonType": [
+                              "null",
+                              "date"
+                            ]
+                          },
+                          "email": {
+                            "bsonType": "string"
+                          },
+                          "isRead": {
+                            "bsonType": [
+                              "null",
+                              "bool"
+                            ]
+                          },
+                          "message": {
+                            "bsonType": "string"
+                          },
+                          "name": {
+                            "bsonType": "string"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "email",
+                          "message",
+                          "name"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify Contact",
+        "command": {
+          "kind": "collMod",
+          "collection": "Contact",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "createdAt": {
+                  "bsonType": [
+                    "null",
+                    "date"
+                  ]
+                },
+                "email": {
+                  "bsonType": "string"
+                },
+                "isRead": {
+                  "bsonType": [
+                    "null",
+                    "bool"
+                  ]
+                },
+                "message": {
+                  "bsonType": "string"
+                },
+                "name": {
+                  "bsonType": "string"
+                }
+              },
+              "required": [
+                "_id",
+                "email",
+                "message",
+                "name"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on Contact",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "Contact"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "createdAt": {
+                    "bsonType": [
+                      "null",
+                      "date"
+                    ]
+                  },
+                  "email": {
+                    "bsonType": "string"
+                  },
+                  "isRead": {
+                    "bsonType": [
+                      "null",
+                      "bool"
+                    ]
+                  },
+                  "message": {
+                    "bsonType": "string"
+                  },
+                  "name": {
+                    "bsonType": "string"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "email",
+                  "message",
+                  "name"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "validator.Project.add",
+    "label": "Add validator on Project",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection Project exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "Project"
+        },
+        "expect": "exists",
+        "object": "collection \"Project\""
+      },
+      {
+        "description": "every document in Project fits the new validator",
+        "source": {
+          "collection": "Project",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "Project",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "createdAt": {
+                            "bsonType": "date"
+                          },
+                          "description": {
+                            "bsonType": "string"
+                          },
+                          "githubLink": {
+                            "bsonType": "string"
+                          },
+                          "hidden": {
+                            "bsonType": "bool"
+                          },
+                          "imageUrl": {
+                            "bsonType": "string"
+                          },
+                          "siteLink": {
+                            "bsonType": "string"
+                          },
+                          "tags": {
+                            "bsonType": "array",
+                            "items": {
+                              "bsonType": "string"
+                            }
+                          },
+                          "title": {
+                            "bsonType": "string"
+                          },
+                          "updatedAt": {
+                            "bsonType": "date"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "createdAt",
+                          "description",
+                          "githubLink",
+                          "hidden",
+                          "imageUrl",
+                          "siteLink",
+                          "tags",
+                          "title",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify Project",
+        "command": {
+          "kind": "collMod",
+          "collection": "Project",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "description": {
+                  "bsonType": "string"
+                },
+                "githubLink": {
+                  "bsonType": "string"
+                },
+                "hidden": {
+                  "bsonType": "bool"
+                },
+                "imageUrl": {
+                  "bsonType": "string"
+                },
+                "siteLink": {
+                  "bsonType": "string"
+                },
+                "tags": {
+                  "bsonType": "array",
+                  "items": {
+                    "bsonType": "string"
+                  }
+                },
+                "title": {
+                  "bsonType": "string"
+                },
+                "updatedAt": {
+                  "bsonType": "date"
+                }
+              },
+              "required": [
+                "_id",
+                "createdAt",
+                "description",
+                "githubLink",
+                "hidden",
+                "imageUrl",
+                "siteLink",
+                "tags",
+                "title",
+                "updatedAt"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on Project",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "Project"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "createdAt": {
+                    "bsonType": "date"
+                  },
+                  "description": {
+                    "bsonType": "string"
+                  },
+                  "githubLink": {
+                    "bsonType": "string"
+                  },
+                  "hidden": {
+                    "bsonType": "bool"
+                  },
+                  "imageUrl": {
+                    "bsonType": "string"
+                  },
+                  "siteLink": {
+                    "bsonType": "string"
+                  },
+                  "tags": {
+                    "bsonType": "array",
+                    "items": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "title": {
+                    "bsonType": "string"
+                  },
+                  "updatedAt": {
+                    "bsonType": "date"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "createdAt",
+                  "description",
+                  "githubLink",
+                  "hidden",
+                  "imageUrl",
+                  "siteLink",
+                  "tags",
+                  "title",
+                  "updatedAt"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "validator.User.add",
+    "label": "Add validator on User",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection User exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "User"
+        },
+        "expect": "exists",
+        "object": "collection \"User\""
+      },
+      {
+        "description": "every document in User fits the new validator",
+        "source": {
+          "collection": "User",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "User",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "email": {
+                            "bsonType": "string"
+                          },
+                          "password": {
+                            "bsonType": "string"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "email",
+                          "password"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify User",
+        "command": {
+          "kind": "collMod",
+          "collection": "User",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "email": {
+                  "bsonType": "string"
+                },
+                "password": {
+                  "bsonType": "string"
+                }
+              },
+              "required": [
+                "_id",
+                "email",
+                "password"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on User",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "User"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "email": {
+                    "bsonType": "string"
+                  },
+                  "password": {
+                    "bsonType": "string"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

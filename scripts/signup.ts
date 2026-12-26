@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db, mongoClient } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
 import { createInterface } from "readline/promises";
@@ -23,22 +23,16 @@ const signup = async () => {
   }
 
   try {
-    const existingUser = await prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
+    const existingUser = await db.orm.User.where({ email }).first();
     if (existingUser) {
       console.log("User already exists");
       return;
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-      },
+    const user = await db.orm.User.create({
+      email,
+      password: hashedPassword,
     });
     console.log("✅ User created successfully!");
     console.log(`User ID: ${user.id}`);
@@ -47,6 +41,9 @@ const signup = async () => {
   } catch (error) {
     console.error("Error during signup:", error);
     return;
+  } finally {
+    await db.close();
+    await mongoClient.close();
   }
 };
 

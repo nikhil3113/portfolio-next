@@ -1,9 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { sanitizeBlogHtml, stripTags } from "@/lib/blog/sanitize";
+import { isUniqueConstraintError } from "@/lib/unique-constraint";
 import { blogCreateSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -45,19 +46,18 @@ export async function POST(request: Request) {
     const safeContent = sanitizeBlogHtml(content);
 
     try {
-      await prisma.blog.create({
-        data: {
-          h1: safeH1,
-          slug,
-          metaDescription: safeMetaDescription,
-          content: safeContent,
-          imageUrl,
-          author: safeAuthor,
-          isPublished,
-        },
+      await db.orm.Blog.create({
+        h1: safeH1,
+        slug,
+        metaDescription: safeMetaDescription,
+        content: safeContent,
+        imageUrl,
+        author: safeAuthor,
+        isPublished,
+        views: 0,
       });
     } catch (error) {
-      if ((error as { code?: string }).code === "P2002") {
+      if (isUniqueConstraintError(error)) {
         return NextResponse.json(
           { message: "Slug already in use" },
           { status: 409 },
@@ -89,7 +89,7 @@ export async function GET() {
   }
 
   try {
-    const blogs = await prisma.blog.findMany();
+    const blogs = await db.orm.Blog.all();
     return NextResponse.json(blogs, { status: 200 });
   } catch (error) {
     console.error("Error fetching blogs:", error);

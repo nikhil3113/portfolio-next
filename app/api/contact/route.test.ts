@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { contact: { create: vi.fn() } },
+  db: { orm: { Contact: { create: vi.fn() } } },
 }));
 vi.mock("@/lib/brevo", () => ({ sendContactMail: vi.fn() }));
 
 import { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { sendContactMail } from "@/lib/brevo";
 import { resetRateLimit } from "@/lib/rate-limit";
 import { POST } from "@/app/api/contact/route";
 
-const createMock = vi.mocked(prisma.contact.create);
+const createMock = vi.mocked(db.orm.Contact.create);
 const mailMock = vi.mocked(sendContactMail);
 
 const validBody = {
@@ -67,13 +67,11 @@ describe("POST /api/contact", () => {
     expect(response.status).toBe(200);
     expect(createMock).toHaveBeenCalledOnce();
     expect(createMock).toHaveBeenCalledWith({
-      data: {
-        name: "Nikhil",
-        email: "nikhil@example.com",
-        message: "Hello there",
-        isRead: false,
-        createdAt: expect.any(Date),
-      },
+      name: "Nikhil",
+      email: "nikhil@example.com",
+      message: "Hello there",
+      isRead: false,
+      createdAt: expect.any(Date),
     });
     expect(mailMock).toHaveBeenCalledWith({
       name: "Nikhil",

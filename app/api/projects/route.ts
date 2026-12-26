@@ -1,5 +1,5 @@
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
@@ -36,21 +36,17 @@ export async function POST(req: Request) {
       hidden,
     } = parsed.data;
 
-    await prisma.project.create({
-      data: {
-        title,
-        description,
-        tags: {
-          set: tags,
-        },
-        siteLink,
-        githubLink,
-        imageUrl,
-        createdAt: createdAt
-          ? new Date(`${createdAt}T00:00:00.000Z`)
-          : new Date(),
-        hidden,
-      },
+    await db.orm.Project.create({
+      title,
+      description,
+      tags,
+      siteLink,
+      githubLink,
+      imageUrl,
+      createdAt: createdAt
+        ? new Date(`${createdAt}T00:00:00.000Z`)
+        : new Date(),
+      hidden,
     });
 
     revalidatePath("/projects");
@@ -67,15 +63,13 @@ export async function POST(req: Request) {
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  const where = session?.user ? {} : { hidden: false };
 
   try {
-    const projects = await prisma.project.findMany({
-      where,
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const projects = session?.user
+      ? await db.orm.Project.orderBy({ createdAt: -1 }).all()
+      : await db.orm.Project.where({ hidden: false })
+          .orderBy({ createdAt: -1 })
+          .all();
     return NextResponse.json(projects);
   } catch (error) {
     console.error("Error fetching projects:", error);

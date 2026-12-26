@@ -1,53 +1,114 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    project: { count: vi.fn() },
-    blog: { count: vi.fn(), aggregate: vi.fn(), findMany: vi.fn() },
-  },
-}));
+type TestPlan = {
+  collection: string;
+  stages: string[];
+};
 
-import { prisma } from "@/lib/prisma";
+vi.mock("@/lib/prisma", () => {
+  const Blog = {
+    orderBy: vi.fn(),
+    limit: vi.fn(),
+    select: vi.fn(),
+    all: vi.fn(),
+  };
+  Blog.orderBy.mockReturnValue(Blog);
+  Blog.limit.mockReturnValue(Blog);
+  Blog.select.mockReturnValue(Blog);
+
+  const from = vi.fn((collection: string) => {
+    const plan: TestPlan = { collection, stages: [] };
+    const builder = {
+      match: vi.fn(() => {
+        plan.stages.push("match");
+        return builder;
+      }),
+      group: vi.fn(() => {
+        plan.stages.push("group");
+        return builder;
+      }),
+      count: vi.fn((field: string) => {
+        plan.stages.push(`count:${field}`);
+        return builder;
+      }),
+      build: vi.fn(() => plan),
+    };
+    return builder;
+  });
+
+  return {
+    db: {
+      orm: { Blog },
+      query: { from },
+      runtime: vi.fn(),
+    },
+  };
+});
+
+import { db } from "@/lib/prisma";
 import { getAdminCounts, getDashboardStats } from "@/lib/admin/stats";
 
-const projectCount = vi.mocked(prisma.project.count);
-const blogCount = vi.mocked(prisma.blog.count);
-const blogAggregate = vi.mocked(prisma.blog.aggregate);
-const blogFindMany = vi.mocked(prisma.blog.findMany);
+const orderByMock = vi.mocked(db.orm.Blog.orderBy);
+const limitMock = vi.mocked(db.orm.Blog.limit);
+const selectMock = vi.mocked(db.orm.Blog.select);
+const allMock = vi.mocked(db.orm.Blog.all);
+const runtimeMock = vi.mocked(db.runtime);
+
+const runtimeQuery = vi.fn();
+
+function planKey(plan: TestPlan) {
+  return `${plan.collection}:${plan.stages.join(",")}`;
+}
 
 describe("getAdminCounts", () => {
   beforeEach(() => {
-    projectCount.mockReset();
-    blogCount.mockReset();
+    runtimeQuery.mockReset();
+    runtimeMock.mockResolvedValue({ query: runtimeQuery } as never);
   });
 
   it("returns both counts", async () => {
-    projectCount.mockResolvedValue(4);
-    blogCount.mockResolvedValue(7);
+    runtimeQuery.mockImplementation(async (plan: TestPlan) => {
+      if (plan.collection === "Project") return [{ total: 4 }];
+      if (plan.collection === "Blog") return [{ total: 7 }];
+      return [];
+    });
+
     await expect(getAdminCounts()).resolves.toEqual({
       totalProjects: 4,
       totalBlogs: 7,
     });
+    expect(runtimeQuery).toHaveBeenCalledTimes(2);
+    expect(
+      runtimeQuery.mock.calls.map(([plan]) => planKey(plan as TestPlan)),
+    ).toEqual(["Project:count:total", "Blog:count:total"]);
   });
 });
 
 describe("getDashboardStats", () => {
   beforeEach(() => {
-    projectCount.mockReset();
-    blogCount.mockReset();
-    blogAggregate.mockReset();
-    blogFindMany.mockReset();
+    runtimeQuery.mockReset();
+    runtimeMock.mockResolvedValue({ query: runtimeQuery } as never);
+    allMock.mockReset();
   });
 
   it("returns content stats and the top posts", async () => {
-    projectCount
-      .mockResolvedValueOnce(10) // total
-      .mockResolvedValueOnce(3); // hidden
-    blogCount
-      .mockResolvedValueOnce(8) // total
-      .mockResolvedValueOnce(6); // published
-    blogAggregate.mockResolvedValue({ _sum: { views: 42 } } as never);
-    blogFindMany.mockResolvedValue([
+    runtimeQuery.mockImplementation(async (plan: TestPlan) => {
+      switch (planKey(plan)) {
+        case "Project:count:total":
+          return [{ total: 10 }];
+        case "Project:match,count:total":
+          return [{ total: 3 }];
+        case "Blog:count:total":
+          return [{ total: 8 }];
+        case "Blog:match,count:total":
+          return [{ total: 6 }];
+        case "Blog:group":
+          return [{ _id: null, total: 42 }];
+        default:
+          return [];
+      }
+    });
+    allMock.mockResolvedValue([
       { id: "b1", h1: "Top", slug: "top", views: 20, isPublished: true },
       {
         id: "b2",
@@ -81,38 +142,51 @@ describe("getDashboardStats", () => {
   });
 
   it("queries hidden projects, published blogs, and the top five posts", async () => {
-    projectCount.mockResolvedValue(0);
-    blogCount.mockResolvedValue(0);
-    blogAggregate.mockResolvedValue({ _sum: { views: 0 } } as never);
-    blogFindMany.mockResolvedValue([] as never);
+    runtimeQuery.mockImplementation(async (plan: TestPlan) => {
+      switch (planKey(plan)) {
+        case "Project:count:total":
+        case "Project:match,count:total":
+        case "Blog:count:total":
+        case "Blog:match,count:total":
+          return [{ total: 0 }];
+        case "Blog:group":
+          return [{ _id: null, total: 0 }];
+        default:
+          return [];
+      }
+    });
+    allMock.mockResolvedValue([] as never);
 
     await getDashboardStats();
 
-    expect(projectCount).toHaveBeenNthCalledWith(2, {
-      where: { hidden: true },
-    });
-    expect(blogCount).toHaveBeenNthCalledWith(2, {
-      where: { isPublished: true },
-    });
-    expect(blogAggregate).toHaveBeenCalledWith({ _sum: { views: true } });
-    expect(blogFindMany).toHaveBeenCalledWith({
-      orderBy: { views: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        h1: true,
-        slug: true,
-        views: true,
-        isPublished: true,
-      },
-    });
+    expect(
+      runtimeQuery.mock.calls.map(([plan]) => planKey(plan as TestPlan)),
+    ).toEqual([
+      "Project:count:total",
+      "Project:match,count:total",
+      "Blog:count:total",
+      "Blog:match,count:total",
+      "Blog:group",
+    ]);
+    expect(orderByMock).toHaveBeenCalledWith({ views: -1 });
+    expect(limitMock).toHaveBeenCalledWith(5);
+    expect(selectMock).toHaveBeenCalledWith(
+      "id",
+      "h1",
+      "slug",
+      "views",
+      "isPublished",
+    );
+    expect(allMock).toHaveBeenCalledOnce();
   });
 
   it("treats a null view sum as zero", async () => {
-    projectCount.mockResolvedValue(4);
-    blogCount.mockResolvedValue(0);
-    blogAggregate.mockResolvedValue({ _sum: { views: null } } as never);
-    blogFindMany.mockResolvedValue([] as never);
+    runtimeQuery.mockImplementation(async (plan: TestPlan) =>
+      plan.stages.includes("group")
+        ? [{ _id: null, total: null }]
+        : [{ total: 0 }],
+    );
+    allMock.mockResolvedValue([] as never);
 
     const stats = await getDashboardStats();
 

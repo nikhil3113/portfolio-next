@@ -1,0 +1,606 @@
+[
+  {
+    "id": "collection.Contact.create",
+    "label": "Create collection Contact",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection Contact does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "Contact"
+        },
+        "expect": "notExists",
+        "object": "collection \"Contact\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection Contact",
+        "command": {
+          "kind": "createCollection",
+          "collection": "Contact"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "collection Contact exists with the options it is created with",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "Contact"
+            },
+            {
+              "kind": "field",
+              "field": "type",
+              "op": "$eq",
+              "value": "collection"
+            },
+            {
+              "kind": "exists",
+              "field": "options.validator",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.validationLevel",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.validationAction",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.capped",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.size",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.max",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.timeseries",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.collation",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.changeStreamPreAndPostImages",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.clusteredIndex",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.viewOn",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.pipeline",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.storageEngine",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.indexOptionDefaults",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.encryptedFields",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "exists",
+        "object": "collection \"Contact\""
+      }
+    ]
+  },
+  {
+    "id": "collection.Project.create",
+    "label": "Create collection Project",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection Project does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "Project"
+        },
+        "expect": "notExists",
+        "object": "collection \"Project\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection Project",
+        "command": {
+          "kind": "createCollection",
+          "collection": "Project"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "collection Project exists with the options it is created with",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "Project"
+            },
+            {
+              "kind": "field",
+              "field": "type",
+              "op": "$eq",
+              "value": "collection"
+            },
+            {
+              "kind": "exists",
+              "field": "options.validator",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.validationLevel",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.validationAction",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.capped",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.size",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.max",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.timeseries",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.collation",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.changeStreamPreAndPostImages",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.clusteredIndex",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.viewOn",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.pipeline",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.storageEngine",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.indexOptionDefaults",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "options.encryptedFields",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "exists",
+        "object": "collection \"Project\""
+      }
+    ]
+  },
+  {
+    "id": "index.Blog.create(Blog_slug_key)",
+    "label": "Create index Blog_slug_key on Blog (slug:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named Blog_slug_key exists on Blog",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "Blog"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "Blog_slug_key"
+        },
+        "expect": "notExists",
+        "object": "an index named \"Blog_slug_key\" in \"Blog\""
+      },
+      {
+        "description": "no index with the same keys and options exists on Blog",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "Blog"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "slug": 1
+              }
+            },
+            {
+              "kind": "field",
+              "field": "unique",
+              "op": "$eq",
+              "value": true
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { slug: 1 } in \"Blog\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index Blog_slug_key on Blog",
+        "command": {
+          "kind": "createIndex",
+          "collection": "Blog",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "slug"
+            }
+          ],
+          "unique": true,
+          "name": "Blog_slug_key"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index Blog_slug_key exists on Blog",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "Blog"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "Blog_slug_key"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "slug": 1
+                  }
+                },
+                {
+                  "kind": "field",
+                  "field": "unique",
+                  "op": "$eq",
+                  "value": true
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "index.User.create(User_email_key)",
+    "label": "Create index User_email_key on User (email:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named User_email_key exists on User",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "User"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "User_email_key"
+        },
+        "expect": "notExists",
+        "object": "an index named \"User_email_key\" in \"User\""
+      },
+      {
+        "description": "no index with the same keys and options exists on User",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "User"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "email": 1
+              }
+            },
+            {
+              "kind": "field",
+              "field": "unique",
+              "op": "$eq",
+              "value": true
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { email: 1 } in \"User\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index User_email_key on User",
+        "command": {
+          "kind": "createIndex",
+          "collection": "User",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "email"
+            }
+          ],
+          "unique": true,
+          "name": "User_email_key"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index User_email_key exists on User",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "User"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "User_email_key"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "email": 1
+                  }
+                },
+                {
+                  "kind": "field",
+                  "field": "unique",
+                  "op": "$eq",
+                  "value": true
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

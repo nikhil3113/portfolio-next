@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -35,18 +35,17 @@ export default async function AllBlogsTable() {
 
   let blogs: BlogRow[];
   try {
-    blogs = await prisma.blog.findMany({
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        h1: true,
-        metaDescription: true,
-        slug: true,
-        imageUrl: true,
-        author: true,
-        createdAt: true,
-      },
-    });
+    blogs = await db.orm.Blog.orderBy({ createdAt: -1 })
+      .select(
+        "id",
+        "h1",
+        "metaDescription",
+        "slug",
+        "imageUrl",
+        "author",
+        "createdAt",
+      )
+      .all();
   } catch (error) {
     console.error("Error fetching blogs:", error);
     return (

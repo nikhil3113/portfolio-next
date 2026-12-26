@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import { sendContactMail } from "@/lib/brevo";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -57,14 +57,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await prisma.contact.create({
-      data: {
-        name,
-        email,
-        message,
-        isRead: false,
-        createdAt: new Date(),
-      },
+    await db.orm.Contact.create({
+      name,
+      email,
+      message,
+      isRead: false,
+      createdAt: new Date(),
     });
 
     const result = await sendContactMail({ name, email, message });

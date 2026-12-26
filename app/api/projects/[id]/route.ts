@@ -1,5 +1,5 @@
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
@@ -40,23 +40,26 @@ export async function PUT(
       hidden,
     } = parsed.data;
 
-    await prisma.project.update({
-      where: { id },
-      data: {
-        title,
-        description,
-        tags: {
-          set: tags,
-        },
-        siteLink,
-        githubLink,
-        imageUrl,
-        createdAt: createdAt
-          ? new Date(`${createdAt}T00:00:00.000Z`)
-          : undefined,
-        hidden,
-      },
-    });
+    const updatedProject = await db.orm.Project.where({ id }).updateFirst(
+      (u) => [
+        u.title.set(title),
+        u.description.set(description),
+        u.tags.set(tags),
+        u.siteLink.set(siteLink),
+        u.githubLink.set(githubLink),
+        u.imageUrl.set(imageUrl),
+        u.hidden.set(hidden),
+        ...(createdAt
+          ? [u.createdAt.set(new Date(`${createdAt}T00:00:00.000Z`))]
+          : []),
+      ],
+    );
+    if (!updatedProject) {
+      return NextResponse.json(
+        { message: "Project not found" },
+        { status: 404 },
+      );
+    }
     revalidatePath("/projects");
     revalidatePath("/");
     return NextResponse.json("Project Updated", { status: 200 });
@@ -83,10 +86,8 @@ export async function GET(
   }
   const id = (await params).id;
   try {
-    const projects = await prisma.project.findUnique({
-      where: { id },
-    });
-    return NextResponse.json(projects);
+    const project = await db.orm.Project.where({ id }).first();
+    return NextResponse.json(project);
   } catch (error) {
     console.error("Error fetching project:", error);
     return NextResponse.json(
@@ -110,18 +111,14 @@ export async function DELETE(
 
   const id = (await params).id;
   try {
-    const existingProject = await prisma.project.findUnique({
-      where: { id },
-    });
+    const existingProject = await db.orm.Project.where({ id }).first();
     if (!existingProject) {
       return NextResponse.json(
         { message: "Project not found" },
         { status: 404 },
       );
     }
-    await prisma.project.delete({
-      where: { id },
-    });
+    await db.orm.Project.where({ id }).deleteFirst();
     revalidatePath("/projects");
     revalidatePath("/");
     return NextResponse.json("Project Deleted", { status: 200 });

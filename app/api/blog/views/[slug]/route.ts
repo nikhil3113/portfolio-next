@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
 export async function POST(
@@ -7,10 +7,13 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
-    await prisma.blog.update({
-      where: { slug },
-      data: { views: { increment: 1 } },
-    });
+    const updated = await db.orm.Blog.where({ slug }).updateFirst((u) => [
+      u.views.inc(1),
+    ]);
+
+    if (!updated) {
+      return NextResponse.json({ error: "Blog not found" }, { status: 404 });
+    }
 
     return NextResponse.json(
       { message: "Blog views incremented" },

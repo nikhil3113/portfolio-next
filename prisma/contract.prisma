@@ -1,0 +1,44 @@
+// use prisma-8
+
+model Contact {
+  id        ObjectId  @id @map("_id")
+  name      String
+  email     String
+  message   String
+  isRead    Boolean?
+  createdAt DateTime?
+}
+
+model User {
+  id       ObjectId @id @map("_id")
+  email    String   @unique(map: "User_email_key")
+  password String
+}
+
+model Project {
+  id          ObjectId         @id @map("_id")
+  title       String
+  description String
+  tags        String[]
+  siteLink    String
+  githubLink  String
+  imageUrl    String
+  hidden      Boolean
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+}
+
+model Blog {
+  id              ObjectId         @id @map("_id")
+  h1              String
+  slug            String           @unique(map: "Blog_slug_key")
+  metaTitle       String?
+  metaDescription String
+  content         String
+  imageUrl        String
+  author          String
+  views           Int64Number
+  isPublished     Boolean
+  createdAt       temporal.CreatedAt
+  updatedAt       temporal.UpdatedAt
+}

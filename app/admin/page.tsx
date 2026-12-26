@@ -14,7 +14,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { getDashboardStats } from "@/lib/admin/stats";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +25,18 @@ export default async function AdminPage() {
     redirect("/auth/signin");
   }
 
-  const [stats, unreadContacts] = await Promise.all([
+  const runtime = await db.runtime();
+  const [stats, unreadContactCounts] = await Promise.all([
     getDashboardStats(),
-    prisma.contact.count({
-      where: { OR: [{ isRead: false }, { isRead: null }] },
-    }),
+    runtime.query(
+      db.query
+        .from("Contact")
+        .match((f) => f.isRead.ne(true))
+        .count("total")
+        .build(),
+    ),
   ]);
+  const unreadContacts = unreadContactCounts[0]?.total ?? 0;
 
   const { totalProjects, totalBlogs } = stats;
   const maxViews = Math.max(1, ...stats.topBlogs.map((blog) => blog.views));

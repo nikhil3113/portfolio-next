@@ -3,21 +3,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    blog: {
-      create: vi.fn(),
-      findMany: vi.fn(),
+  db: {
+    orm: {
+      Blog: {
+        create: vi.fn(),
+        all: vi.fn(),
+      },
     },
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { getServerSession } from "next-auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { POST } from "@/app/api/blog/route";
 
 const sessionMock = vi.mocked(getServerSession);
-const createMock = vi.mocked(prisma.blog.create);
+const createMock = vi.mocked(db.orm.Blog.create);
 
 const validBody = {
   h1: "Hello",
@@ -63,6 +65,13 @@ describe("POST /api/blog", () => {
     const response = await POST(post(validBody));
     expect(response.status).toBe(201);
     expect(createMock).toHaveBeenCalledOnce();
+    expect(createMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        h1: "Hello",
+        slug: "hello",
+        views: 0,
+      }),
+    );
   });
 
   it("returns 400 when isPublished is not a boolean", async () => {
@@ -81,7 +90,10 @@ describe("POST /api/blog", () => {
 
   it("returns 409 when the slug already exists", async () => {
     sessionMock.mockResolvedValue({ user: { id: "u1" } } as never);
-    createMock.mockRejectedValue({ code: "P2002" });
+    createMock.mockRejectedValue({
+      code: 11000,
+      message: "E11000 duplicate key error collection: portfolio.Blog",
+    });
     const response = await POST(post(validBody));
     expect(response.status).toBe(409);
   });

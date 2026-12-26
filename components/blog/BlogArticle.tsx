@@ -1,4 +1,4 @@
-import type { Blog } from "@prisma/client";
+import type { BlogRow } from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
 import * as cheerio from "cheerio";
@@ -21,7 +21,7 @@ export function BlogArticle({
   blog,
   showViewTracker = true,
 }: {
-  blog: Blog;
+  blog: BlogRow;
   showViewTracker?: boolean;
 }) {
   // Parse HTML and generate TOC

@@ -4,20 +4,32 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SITE_URL = "https://nikchavan.dev";
 });
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: { blog: { findMany: vi.fn() } },
-}));
+vi.mock("@/lib/prisma", () => {
+  const Blog = {
+    where: vi.fn(),
+    select: vi.fn(),
+    orderBy: vi.fn(),
+    all: vi.fn(),
+  };
+  Blog.where.mockReturnValue(Blog);
+  Blog.select.mockReturnValue(Blog);
+  Blog.orderBy.mockReturnValue(Blog);
+  return { db: { orm: { Blog } } };
+});
 
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { GET } from "@/app/sitemap.xml/route";
 
-const findManyMock = vi.mocked(prisma.blog.findMany);
+const whereMock = vi.mocked(db.orm.Blog.where);
+const selectMock = vi.mocked(db.orm.Blog.select);
+const orderByMock = vi.mocked(db.orm.Blog.orderBy);
+const allMock = vi.mocked(db.orm.Blog.all);
 
 const publishedAt = new Date("2026-11-01T10:00:00.000Z");
 
 describe("GET /sitemap.xml", () => {
   beforeEach(() => {
-    findManyMock.mockReset();
+    allMock.mockReset();
   });
 
   afterAll(() => {
@@ -25,47 +37,36 @@ describe("GET /sitemap.xml", () => {
   });
 
   it("queries only published blogs", async () => {
-    findManyMock.mockResolvedValue([
-      { slug: "hello", updatedAt: publishedAt },
-    ] as never);
+    allMock.mockResolvedValue([{ slug: "hello", updatedAt: publishedAt }] as never);
 
     await GET();
 
-    expect(findManyMock).toHaveBeenCalledWith({
-      where: { isPublished: true },
-      select: { slug: true, updatedAt: true },
-      orderBy: { updatedAt: "desc" },
-    });
+    expect(whereMock).toHaveBeenCalledWith({ isPublished: true });
+    expect(selectMock).toHaveBeenCalledWith("slug", "updatedAt");
+    expect(orderByMock).toHaveBeenCalledWith({ updatedAt: -1 });
+    expect(allMock).toHaveBeenCalledOnce();
   });
 
   it("lists the published post URL", async () => {
-    findManyMock.mockResolvedValue([
-      { slug: "hello", updatedAt: publishedAt },
-    ] as never);
+    allMock.mockResolvedValue([{ slug: "hello", updatedAt: publishedAt }] as never);
 
     const response = await GET();
     const xml = await response.text();
 
-    expect(xml).toContain(
-      "<loc>https://nikchavan.dev/blogs/hello</loc>",
-    );
+    expect(xml).toContain("<loc>https://nikchavan.dev/blogs/hello</loc>");
   });
 
   it("emits lastmod for blog entries", async () => {
-    findManyMock.mockResolvedValue([
-      { slug: "hello", updatedAt: publishedAt },
-    ] as never);
+    allMock.mockResolvedValue([{ slug: "hello", updatedAt: publishedAt }] as never);
 
     const response = await GET();
     const xml = await response.text();
 
-    expect(xml).toContain(
-      "<lastmod>2026-11-01T10:00:00.000Z</lastmod>",
-    );
+    expect(xml).toContain("<lastmod>2026-11-01T10:00:00.000Z</lastmod>");
   });
 
   it("keeps the static sitemap when the database fails", async () => {
-    findManyMock.mockRejectedValue(new Error("database down"));
+    allMock.mockRejectedValue(new Error("database down"));
 
     const response = await GET();
     const xml = await response.text();
@@ -78,9 +79,7 @@ describe("GET /sitemap.xml", () => {
   });
 
   it("escapes ampersands in URLs", async () => {
-    findManyMock.mockResolvedValue([
-      { slug: "a&b", updatedAt: publishedAt },
-    ] as never);
+    allMock.mockResolvedValue([{ slug: "a&b", updatedAt: publishedAt }] as never);
 
     const response = await GET();
     const xml = await response.text();

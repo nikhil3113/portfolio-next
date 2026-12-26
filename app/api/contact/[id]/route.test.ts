@@ -2,24 +2,28 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    contact: {
-      findUnique: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
-    },
-  },
-}));
+vi.mock("@/lib/prisma", () => {
+  const Contact = {
+    where: vi.fn(),
+    select: vi.fn(),
+    first: vi.fn(),
+    updateFirst: vi.fn(),
+    deleteFirst: vi.fn(),
+  };
+  Contact.where.mockReturnValue(Contact);
+  Contact.select.mockReturnValue(Contact);
+  return { db: { orm: { Contact } } };
+});
 
 import { getServerSession } from "next-auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { DELETE, PATCH } from "@/app/api/contact/[id]/route";
 
 const sessionMock = vi.mocked(getServerSession);
-const findUniqueMock = vi.mocked(prisma.contact.findUnique);
-const updateMock = vi.mocked(prisma.contact.update);
-const deleteMock = vi.mocked(prisma.contact.delete);
+const whereMock = vi.mocked(db.orm.Contact.where);
+const firstMock = vi.mocked(db.orm.Contact.first);
+const updateFirstMock = vi.mocked(db.orm.Contact.updateFirst);
+const deleteFirstMock = vi.mocked(db.orm.Contact.deleteFirst);
 
 const params = Promise.resolve({ id: "c1" });
 const session = { user: { id: "u1" } };
@@ -39,9 +43,9 @@ const deleteRequest = new Request("http://localhost/api/contact/c1", {
 describe("PATCH /api/contact/[id]", () => {
   beforeEach(() => {
     sessionMock.mockReset();
-    findUniqueMock.mockReset();
-    updateMock.mockReset();
-    deleteMock.mockReset();
+    firstMock.mockReset();
+    updateFirstMock.mockReset();
+    deleteFirstMock.mockReset();
   });
 
   it("returns 401 without a session", async () => {
@@ -50,8 +54,8 @@ describe("PATCH /api/contact/[id]", () => {
     const response = await PATCH(patch({ isRead: true }), { params });
 
     expect(response.status).toBe(401);
-    expect(findUniqueMock).not.toHaveBeenCalled();
-    expect(updateMock).not.toHaveBeenCalled();
+    expect(firstMock).not.toHaveBeenCalled();
+    expect(updateFirstMock).not.toHaveBeenCalled();
   });
 
   it("returns 400 when isRead is not a boolean", async () => {
@@ -60,40 +64,38 @@ describe("PATCH /api/contact/[id]", () => {
     const response = await PATCH(patch({ isRead: "yes" }), { params });
 
     expect(response.status).toBe(400);
-    expect(updateMock).not.toHaveBeenCalled();
+    expect(updateFirstMock).not.toHaveBeenCalled();
   });
 
   it("returns 404 when the contact does not exist", async () => {
     sessionMock.mockResolvedValue(session as never);
-    findUniqueMock.mockResolvedValue(null);
+    firstMock.mockResolvedValue(null);
 
     const response = await PATCH(patch({ isRead: true }), { params });
 
     expect(response.status).toBe(404);
-    expect(updateMock).not.toHaveBeenCalled();
+    expect(updateFirstMock).not.toHaveBeenCalled();
   });
 
   it("updates the read state of an existing contact", async () => {
     sessionMock.mockResolvedValue(session as never);
-    findUniqueMock.mockResolvedValue({ id: "c1" } as never);
-    updateMock.mockResolvedValue({ id: "c1", isRead: true } as never);
+    firstMock.mockResolvedValue({ id: "c1" } as never);
+    updateFirstMock.mockResolvedValue({ id: "c1", isRead: true } as never);
 
     const response = await PATCH(patch({ isRead: true }), { params });
 
     expect(response.status).toBe(200);
-    expect(updateMock).toHaveBeenCalledWith({
-      where: { id: "c1" },
-      data: { isRead: true },
-    });
+    expect(whereMock).toHaveBeenCalledWith({ id: "c1" });
+    expect(updateFirstMock).toHaveBeenCalledWith({ isRead: true });
   });
 });
 
 describe("DELETE /api/contact/[id]", () => {
   beforeEach(() => {
     sessionMock.mockReset();
-    findUniqueMock.mockReset();
-    updateMock.mockReset();
-    deleteMock.mockReset();
+    firstMock.mockReset();
+    updateFirstMock.mockReset();
+    deleteFirstMock.mockReset();
   });
 
   it("returns 401 without a session", async () => {
@@ -102,27 +104,28 @@ describe("DELETE /api/contact/[id]", () => {
     const response = await DELETE(deleteRequest, { params });
 
     expect(response.status).toBe(401);
-    expect(deleteMock).not.toHaveBeenCalled();
+    expect(deleteFirstMock).not.toHaveBeenCalled();
   });
 
   it("returns 404 when the contact does not exist", async () => {
     sessionMock.mockResolvedValue(session as never);
-    findUniqueMock.mockResolvedValue(null);
+    firstMock.mockResolvedValue(null);
 
     const response = await DELETE(deleteRequest, { params });
 
     expect(response.status).toBe(404);
-    expect(deleteMock).not.toHaveBeenCalled();
+    expect(deleteFirstMock).not.toHaveBeenCalled();
   });
 
   it("deletes an existing contact", async () => {
     sessionMock.mockResolvedValue(session as never);
-    findUniqueMock.mockResolvedValue({ id: "c1" } as never);
-    deleteMock.mockResolvedValue({ id: "c1" } as never);
+    firstMock.mockResolvedValue({ id: "c1" } as never);
+    deleteFirstMock.mockResolvedValue({ id: "c1" } as never);
 
     const response = await DELETE(deleteRequest, { params });
 
     expect(response.status).toBe(200);
-    expect(deleteMock).toHaveBeenCalledWith({ where: { id: "c1" } });
+    expect(whereMock).toHaveBeenCalledWith({ id: "c1" });
+    expect(deleteFirstMock).toHaveBeenCalledOnce();
   });
 });

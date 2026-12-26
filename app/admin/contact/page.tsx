@@ -10,21 +10,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db, type ContactRow } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { Contact } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
-type ContactsResult = { ok: true; contacts: Contact[] } | { ok: false };
+type ContactsResult = { ok: true; contacts: ContactRow[] } | { ok: false };
 
 async function getContacts() {
-  return prisma.contact.findMany({
-    orderBy: { id: "desc" },
-    take: 200,
-  });
+  return db.orm.Contact.orderBy({ id: -1 }).limit(200).all();
 }
 
 export default async function ContactInbox() {

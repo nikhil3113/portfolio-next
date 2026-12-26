@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 
@@ -30,7 +30,7 @@ export async function verifyCredentials(
     return { ok: false, reason: "locked" };
   }
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await db.orm.User.where({ email }).first();
 
   if (!user) {
     // Keep the response time close to a real comparison.

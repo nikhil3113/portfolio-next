@@ -1,10 +1,10 @@
-import { prisma } from "../lib/prisma";
+import { dbName, mongoClient } from "../lib/prisma";
 
 async function main() {
   console.log("Starting backfill of project.hidden...");
 
   try {
-    const result = await prisma.$runCommandRaw({
+    const result = await mongoClient.db(dbName).command({
       update: "Project",
       updates: [
         {
@@ -21,7 +21,7 @@ async function main() {
     console.error("Error backfilling project.hidden:", error);
     process.exit(1);
   } finally {
-    await prisma.$disconnect();
+    await mongoClient.close();
   }
 }
 

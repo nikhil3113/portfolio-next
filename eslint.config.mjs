@@ -15,11 +15,15 @@ const eslintConfig = defineConfig([
   },
   globalIgnores([
     ".next/**",
+    ".agents/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
     "public/**",
     "coverage/**",
+    "prisma/contract.d.ts",
+    "prisma/contract.json",
+    "migrations/snapshots/**",
   ]),
 ]);
 

@@ -1,9 +1,10 @@
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db, type BlogRow } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { sanitizeBlogHtml, stripTags } from "@/lib/blog/sanitize";
+import { isUniqueConstraintError } from "@/lib/unique-constraint";
 import { blogUpdateSchema, slugSchema } from "@/lib/validation";
 
 export async function GET(
@@ -19,9 +20,7 @@ export async function GET(
   }
   try {
     const { slug } = await params;
-    const blog = await prisma.blog.findUnique({
-      where: { slug },
-    });
+    const blog = await db.orm.Blog.where({ slug }).first();
     if (!blog) {
       return NextResponse.json({ message: "Blog not found" }, { status: 404 });
     }
@@ -90,9 +89,7 @@ export async function PUT(
       }
     }
 
-    const existingSlug = await prisma.blog.findUnique({
-      where: { slug: targetSlug },
-    });
+    const existingSlug = await db.orm.Blog.where({ slug: targetSlug }).first();
 
     if (existingSlug && existingSlug.slug !== slug) {
       return NextResponse.json(
@@ -101,28 +98,28 @@ export async function PUT(
       );
     }
 
-    let updatedBlog: Awaited<ReturnType<typeof prisma.blog.update>>;
+    let updatedBlog: BlogRow | null;
     try {
-      updatedBlog = await prisma.blog.update({
-        where: { slug },
-        data: {
-          h1: safeH1,
-          metaDescription: safeMetaDescription,
-          content: safeContent,
-          imageUrl,
-          author: safeAuthor,
-          slug: targetSlug,
-          isPublished,
-        },
+      updatedBlog = await db.orm.Blog.where({ slug }).updateFirst({
+        h1: safeH1,
+        metaDescription: safeMetaDescription,
+        content: safeContent,
+        imageUrl,
+        author: safeAuthor,
+        slug: targetSlug,
+        isPublished,
       });
     } catch (error) {
-      if ((error as { code?: string }).code === "P2002") {
+      if (isUniqueConstraintError(error)) {
         return NextResponse.json(
           { message: "Slug already in use" },
           { status: 409 },
         );
       }
       throw error;
+    }
+    if (!updatedBlog) {
+      return NextResponse.json({ message: "Blog not found" }, { status: 404 });
     }
     revalidatePath(`/blogs/${slug}`);
     if (newSlug && newSlug !== slug) {
@@ -156,16 +153,15 @@ export async function DELETE(
   const { slug } = await params;
 
   try {
-    const existing = await prisma.blog.findUnique({
-      where: { slug },
-      select: { id: true, slug: true },
-    });
+    const existing = await db.orm.Blog.where({ slug })
+      .select("id", "slug")
+      .first();
 
     if (!existing) {
       return NextResponse.json({ message: "Blog not found" }, { status: 404 });
     }
 
-    await prisma.blog.delete({ where: { slug } });
+    await db.orm.Blog.where({ slug }).deleteFirst();
 
     revalidatePath(`/blogs/${slug}`);
     revalidatePath("/blogs");

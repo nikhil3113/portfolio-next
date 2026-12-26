@@ -2,23 +2,28 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    project: {
-      create: vi.fn(),
-      findMany: vi.fn(),
-    },
-  },
-}));
+vi.mock("@/lib/prisma", () => {
+  const Project = {
+    where: vi.fn(),
+    orderBy: vi.fn(),
+    create: vi.fn(),
+    all: vi.fn(),
+  };
+  Project.where.mockReturnValue(Project);
+  Project.orderBy.mockReturnValue(Project);
+  return { db: { orm: { Project } } };
+});
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { getServerSession } from "next-auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import { GET, POST } from "@/app/api/projects/route";
 
 const sessionMock = vi.mocked(getServerSession);
-const createMock = vi.mocked(prisma.project.create);
-const findManyMock = vi.mocked(prisma.project.findMany);
+const whereMock = vi.mocked(db.orm.Project.where);
+const orderByMock = vi.mocked(db.orm.Project.orderBy);
+const createMock = vi.mocked(db.orm.Project.create);
+const allMock = vi.mocked(db.orm.Project.all);
 
 const validBody = {
   title: "Portfolio",
@@ -79,28 +84,34 @@ describe("POST /api/projects", () => {
     const response = await POST(post(validBody));
     expect(response.status).toBe(201);
     expect(createMock).toHaveBeenCalledOnce();
+    expect(createMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Portfolio",
+        tags: ["nextjs"],
+        hidden: false,
+      }),
+    );
   });
 });
 
 describe("GET /api/projects", () => {
   beforeEach(() => {
     sessionMock.mockReset();
-    findManyMock.mockReset();
+    allMock.mockReset();
   });
 
   it("filters hidden projects for anonymous callers", async () => {
     sessionMock.mockResolvedValue(null);
     const projects = [{ id: "p1", title: "Portfolio" }];
-    findManyMock.mockResolvedValue(projects as never);
+    allMock.mockResolvedValue(projects as never);
 
     const response = await GET();
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(projects);
-    expect(findManyMock).toHaveBeenCalledWith({
-      where: { hidden: false },
-      orderBy: { createdAt: "desc" },
-    });
+    expect(whereMock).toHaveBeenCalledWith({ hidden: false });
+    expect(orderByMock).toHaveBeenCalledWith({ createdAt: -1 });
+    expect(allMock).toHaveBeenCalledOnce();
   });
 
   it("returns every project to an authenticated caller", async () => {
@@ -109,21 +120,20 @@ describe("GET /api/projects", () => {
       { id: "p1", title: "Portfolio" },
       { id: "p2", title: "Hidden", hidden: true },
     ];
-    findManyMock.mockResolvedValue(projects as never);
+    allMock.mockResolvedValue(projects as never);
 
     const response = await GET();
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(projects);
-    expect(findManyMock).toHaveBeenCalledWith({
-      where: {},
-      orderBy: { createdAt: "desc" },
-    });
+    expect(whereMock).not.toHaveBeenCalled();
+    expect(orderByMock).toHaveBeenCalledWith({ createdAt: -1 });
+    expect(allMock).toHaveBeenCalledOnce();
   });
 
   it("returns 500 when the query fails", async () => {
     sessionMock.mockResolvedValue(null);
-    findManyMock.mockRejectedValue(new Error("database down"));
+    allMock.mockRejectedValue(new Error("database down"));
 
     const response = await GET();
 

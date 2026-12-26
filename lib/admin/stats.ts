@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/prisma";
+import { acc } from "@prisma/orm-mongo/query-builder";
+import { db } from "@/lib/prisma";
 
 export type AdminCounts = {
   totalProjects: number;
@@ -22,40 +23,61 @@ export type DashboardStats = AdminCounts & {
 };
 
 export async function getAdminCounts(): Promise<AdminCounts> {
-  const [totalProjects, totalBlogs] = await Promise.all([
-    prisma.project.count(),
-    prisma.blog.count(),
+  const runtime = await db.runtime();
+  const [projectCounts, blogCounts] = await Promise.all([
+    runtime.query(db.query.from("Project").count("total").build()),
+    runtime.query(db.query.from("Blog").count("total").build()),
   ]);
 
-  return { totalProjects, totalBlogs };
+  return {
+    totalProjects: projectCounts[0]?.total ?? 0,
+    totalBlogs: blogCounts[0]?.total ?? 0,
+  };
 }
 
 export async function getDashboardStats(): Promise<DashboardStats> {
+  const runtime = await db.runtime();
   const [
-    totalProjects,
-    hiddenProjects,
-    totalBlogs,
-    publishedBlogs,
-    viewsAggregate,
+    projectCounts,
+    hiddenProjectCounts,
+    blogCounts,
+    publishedBlogCounts,
+    viewTotals,
     topBlogs,
   ] = await Promise.all([
-    prisma.project.count(),
-    prisma.project.count({ where: { hidden: true } }),
-    prisma.blog.count(),
-    prisma.blog.count({ where: { isPublished: true } }),
-    prisma.blog.aggregate({ _sum: { views: true } }),
-    prisma.blog.findMany({
-      orderBy: { views: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        h1: true,
-        slug: true,
-        views: true,
-        isPublished: true,
-      },
-    }),
+    runtime.query(db.query.from("Project").count("total").build()),
+    runtime.query(
+      db.query
+        .from("Project")
+        .match((f) => f.hidden.eq(true))
+        .count("total")
+        .build(),
+    ),
+    runtime.query(db.query.from("Blog").count("total").build()),
+    runtime.query(
+      db.query
+        .from("Blog")
+        .match((f) => f.isPublished.eq(true))
+        .count("total")
+        .build(),
+    ),
+    runtime.query(
+      db.query
+        .from("Blog")
+        .group((f) => ({ _id: null, total: acc.sum(f.views) }))
+        .build(),
+    ),
+    db.orm.Blog.orderBy({ views: -1 })
+      .limit(5)
+      .select("id", "h1", "slug", "views", "isPublished")
+      .all(),
   ]);
+
+  const totalProjects = projectCounts[0]?.total ?? 0;
+  const hiddenProjects = hiddenProjectCounts[0]?.total ?? 0;
+  const totalBlogs = blogCounts[0]?.total ?? 0;
+  const publishedBlogs = publishedBlogCounts[0]?.total ?? 0;
+  const totalViews = Number(viewTotals[0]?.total ?? 0);
 
   return {
     totalProjects,
@@ -63,7 +85,13 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     hiddenProjects,
     publishedBlogs,
     draftBlogs: totalBlogs - publishedBlogs,
-    totalViews: viewsAggregate._sum.views ?? 0,
-    topBlogs,
+    totalViews,
+    topBlogs: topBlogs.map((blog) => ({
+      id: blog.id,
+      h1: blog.h1,
+      slug: blog.slug,
+      views: blog.views,
+      isPublished: blog.isPublished,
+    })),
   };
 }

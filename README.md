@@ -1,5 +1,9 @@
 # Nikhil Chavan Portfolio
 
+**Live:** https://nikchavan.dev
+
+![Nikhil Chavan — Full Stack Developer portfolio](docs/screenshot.png)
+
 A personal portfolio and blog. Public pages showcase projects and published
 articles; an authenticated admin area manages both collections.
 
